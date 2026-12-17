@@ -528,7 +528,7 @@ with tab2:
             filled=True,
             rounded=True,
             max_depth=2,
-            fontsize=9.5,
+            fontsize=10,
             impurity=True,
             ax=ax_tree
         )
