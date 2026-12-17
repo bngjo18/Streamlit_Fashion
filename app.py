@@ -12,15 +12,23 @@ from sklearn.metrics import (
 )
 
 # ==========================================
-# KONFIGURASI HALAMAN & GAYA VISUAL
+# KONFIGURASI HALAMAN (CENTERED & MINIMALIS)
 # ==========================================
 st.set_page_config(
-    page_title="Prediksi Pengeluaran Fast-Fashion Gen Z",
-    page_icon="🛍️",
-    layout="wide"
+    page_title="Analisis Pengeluaran Fast-Fashion Gen Z",
+    page_icon="📊",
+    layout="centered"
 )
 
 plt.style.use("dark_background")
+plt.rcParams.update({
+    "font.size": 8.5,
+    "axes.titlesize": 9.5,
+    "axes.labelsize": 8.5,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 7.5
+})
 
 # ==========================================
 # LOAD & PREPROCESS DATA (CACHED)
@@ -161,48 +169,46 @@ raw_data = load_raw_data()
 res = prepare_and_train()
 
 # ==========================================
-# HEADER BANNER & METRIK RINGKAS (GAYA SUBBAB 3.4)
+# HEADER MINIMALIS & RINGKASAN PROYEK
 # ==========================================
 st.markdown(
     """
-    <div style="background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%); padding: 24px 28px; border-radius: 12px; margin-bottom: 18px;">
-        <h2 style="color: #ffffff; margin: 0 0 8px 0; font-size: 1.85rem;">🛍️ Prediksi Tingkat Pengeluaran Fast-Fashion Gen Z</h2>
-        <p style="color: #fef3c7; margin: 0; font-size: 1rem;">
-            Berapa kategori pengeluaran bulanan konsumen Generasi Z pada produk fast-fashion? Aplikasi ini mengklasifikasikan tingkat pengeluaran
-            memakai algoritma <b>Decision Tree</b> dan <b>Random Forest</b> berdasarkan faktor demografis, perilaku belanja, serta sikap psikologis.
+    <div style="border-left: 4px solid #38bdf8; background-color: rgba(56, 189, 248, 0.08); padding: 16px 20px; border-radius: 8px; margin-bottom: 16px;">
+        <h3 style="margin: 0 0 6px 0; font-size: 1.35rem; color: #f8fafc;">Prediksi Tingkat Pengeluaran Fast-Fashion Generasi Z</h3>
+        <p style="margin: 0; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+            Klasifikasi kategori pengeluaran bulanan konsumen Gen Z menggunakan algoritma <b>Decision Tree</b> dan <b>Random Forest</b>
+            berdasarkan profil demografis, kebiasaan belanja, dan sikap psikologis.
         </p>
     </div>
     """,
     unsafe_allow_html=True
 )
 
-m1, m2, m3 = st.columns(3)
-m1.metric("Data responden", f"{raw_data.shape[0]} orang")
-m2.metric("Jumlah fitur akhir", f"{res['X_train'].shape[1]} fitur")
-m3.metric("Mean CV Random Forest", f"{res['rf_cv']['test_accuracy'].mean()*100:.2f}%")
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Responden", f"{raw_data.shape[0]}")
+c2.metric("Fitur Akhir", f"{res['X_train'].shape[1]}")
+c3.metric("Target Kelas", "3 Kelas")
+c4.metric("Mean CV (RF)", f"{res['rf_cv']['test_accuracy'].mean()*100:.2f}%")
 
-with st.expander("Tentang proyek: tujuan, alur, dan arti fitur"):
+with st.expander("Ringkasan Metodologi & Definisi Fitur"):
     st.markdown(
         """
-        * **Tujuan:** Mengklasifikasikan tingkat pengeluaran rata-rata bulanan konsumen Generasi Z (`avgexpenses`) ke dalam 3 kelas ordinal (*Rendah*, *Menengah*, *Tinggi*) dan membandingkan stabilitas performa antara **Decision Tree** dan **Random Forest**.
-        * **Alur CRISP-DM:** *Data Understanding* (pemeriksaan kualitas 307 baris & 40 kolom) $\\rightarrow$ *Data Preparation* (*feature engineering* skor rata-rata sikap `mean_OAP`, `mean_OAN`, `mean_SA`, ekstraksi kanal belanja, serta *encoding* pasca-*split* untuk mencegah *data leakage*) $\\rightarrow$ *Modeling & Evaluation* (*train-test split* 70:30 terstratifikasi dan *Stratified 5-Fold Cross-Validation*).
-        * **Arti Fitur Utama:** `avg_income` (pendapatan/uang saku bulanan), `shoppingfreq` (frekuensi belanja), `mean_OAP` (sikap positif), `mean_OAN` (sikap negatif), dan `mean_SA` (ambivalensi subjektif).
+        * **Target Klasifikasi (`avgexpenses`):** Dikelompokkan menjadi 3 kelas ordinal: **Rendah** (`< IDR 250rb`), **Menengah** (`IDR 250rb–499rb`), dan **Tinggi** (`>= IDR 500rb`).
+        * **Skema Evaluasi:** Pembagian data terstratifikasi **70:30** (214 latih, 93 uji) serta validasi silang **Stratified 5-Fold Cross-Validation**; seluruh *encoding* dilakukan pasca-*split* untuk mencegah *data leakage*.
+        * **Fitur Utama:** `avg_income` (pendapatan bulanan), `shoppingfreq` (frekuensi belanja), `mean_OAP` (sikap positif), `mean_OAN` (sikap negatif), dan `mean_SA` (ambivalensi subjektif).
         """
     )
 
 # ==========================================
-# DUA TAB UTAMA (SESUAI SUBBAB 3.4)
+# DUA TAB UTAMA
 # ==========================================
-tab1, tab2 = st.tabs(["Eksplorasi data", "Hasil pemodelan"])
+tab1, tab2 = st.tabs(["Eksplorasi Data", "Hasil Pemodelan"])
 
 # ==========================================
 # TAB 1: EKSPLORASI DATA
 # ==========================================
 with tab1:
-    st.caption(
-        f"Data lengkap terdiri dari {raw_data.shape[0]} responden dan {raw_data.shape[1]} atribut awal (0 nilai hilang, 0 baris duplikat). "
-        "Data dibagi secara acak terstratifikasi (70:30): 214 responden untuk latih dan 93 responden untuk uji."
-    )
+    st.caption("Dataset bersih terdiri dari 307 baris dan 40 kolom awal tanpa nilai hilang maupun duplikat.")
 
     urutan_expenses = [
         "Kurang dari IDR 100,000",
@@ -211,43 +217,62 @@ with tab1:
         "IDR 500,000 - IDR 999,999",
         "IDR 1,000,000 atau lebih"
     ]
+    label_exp_pendek = ["< 100rb", "100–249rb", "250–499rb", "500–999rb", ">= 1 Jt"]
 
-    # Chart 1: Distribusi Kategori Pengeluaran Asli (Lebar Penuh)
-    st.subheader("Distribusi pengeluaran fast-fashion responden")
-    st.caption("Sebaran kategori rata-rata pengeluaran bulanan pada dataset mentah sebelum pengelompokan kelas.")
+    # 1. Distribusi Kategori Pengeluaran Awal & Setelah Penggabungan (2 Kolom Proporsional)
+    col_t1, col_t2 = st.columns(2)
 
-    exp_counts = raw_data["avgexpenses"].value_counts().reindex(urutan_expenses)
-    exp_prop = (raw_data["avgexpenses"].value_counts(normalize=True).reindex(urutan_expenses) * 100).round(2)
+    with col_t1:
+        st.markdown("**1. Sebaran Pengeluaran Awal (5 Kategori)**")
+        exp_counts = raw_data["avgexpenses"].value_counts().reindex(urutan_expenses)
 
-    fig1, ax1 = plt.subplots(figsize=(10, 3.6))
-    fig1.patch.set_alpha(0.0)
-    ax1.patch.set_alpha(0.0)
-    bars = ax1.bar(exp_counts.index, exp_counts.values, color="#f59e0b", width=0.55)
-    ax1.set_ylabel("Jumlah responden")
-    ax1.spines["top"].set_visible(False)
-    ax1.spines["right"].set_visible(False)
-    ax1.grid(axis="y", linestyle="--", alpha=0.25)
-    plt.xticks(rotation=12, ha="right")
-    for bar, pct in zip(bars, exp_prop.values):
-        h = bar.get_height()
-        ax1.text(bar.get_x() + bar.get_width() / 2, h + 2.5, f"{int(h)} ({pct}%)", ha="center", fontsize=9, color="white")
-    plt.tight_layout()
-    st.pyplot(fig1)
+        fig1, ax1 = plt.subplots(figsize=(5, 3.2), dpi=130)
+        fig1.patch.set_alpha(0.0)
+        ax1.patch.set_alpha(0.0)
+        bars = ax1.bar(label_exp_pendek, exp_counts.values, color="#38bdf8", width=0.55)
+        ax1.set_ylabel("Responden")
+        ax1.set_ylim(0, 145)
+        ax1.spines["top"].set_visible(False)
+        ax1.spines["right"].set_visible(False)
+        ax1.grid(axis="y", linestyle="--", alpha=0.2)
+        plt.xticks(rotation=15)
+        for bar in bars:
+            h = bar.get_height()
+            pct = h / len(raw_data) * 100
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 3, f"{int(h)}\n({pct:.1f}%)", ha="center", fontsize=7, color="#e2e8f0")
+        plt.tight_layout()
+        st.pyplot(fig1, use_container_width=True)
+        st.caption("Kategori ekstrem (< 100rb dan >= 1 Jt) masing-masing di bawah 6%, sehingga digabung.")
 
-    st.info(
-        "Pengeluaran didominasi kategori menengah-bawah: IDR 250.000–499.999 (39,41%) dan IDR 100.000–249.999 (37,79%), "
-        "sedangkan kategori ekstrem (< IDR 100.000 dan >= IDR 1.000.000) sangat sedikit (< 6%), sehingga target digabung menjadi 3 kelas ordinal."
-    )
+    with col_t2:
+        st.markdown("**2. Distribusi Target Baru (3 Kelas)**")
+        label_counts = res["target_series"].value_counts().sort_index()
+        label_names = ["Rendah\n(< 250rb)", "Menengah\n(250–499rb)", "Tinggi\n(>= 500rb)"]
 
-    st.markdown("---")
+        fig2, ax2 = plt.subplots(figsize=(5, 3.2), dpi=130)
+        fig2.patch.set_alpha(0.0)
+        ax2.patch.set_alpha(0.0)
+        bars2 = ax2.bar(label_names, label_counts.values, color=["#64748b", "#38bdf8", "#2dd4bf"], width=0.5)
+        ax2.set_ylabel("Responden")
+        ax2.set_ylim(0, 160)
+        ax2.spines["top"].set_visible(False)
+        ax2.spines["right"].set_visible(False)
+        ax2.grid(axis="y", linestyle="--", alpha=0.2)
+        for bar in bars2:
+            h = bar.get_height()
+            pct = h / len(raw_data) * 100
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + 3, f"{int(h)} ({pct:.1f}%)", ha="center", fontsize=7.5, color="#e2e8f0")
+        plt.tight_layout()
+        st.pyplot(fig2, use_container_width=True)
+        st.caption("Penggabungan menjadi 3 kelas menghasilkan proporsi yang jauh lebih seimbang.")
 
-    # Chart 2 & 3 Berdampingan: Proporsi Pengeluaran per Pendapatan & per Frekuensi Belanja
-    col_e1, col_e2 = st.columns(2)
+    st.divider()
 
-    with col_e1:
-        st.subheader("Pengeluaran menurut pendapatan")
-        st.caption("Proporsi pengeluaran bulanan pada tiap tingkat pendapatan/uang saku.")
+    # 2. Pengeluaran Berdasarkan Pendapatan & Frekuensi Belanja
+    col_t3, col_t4 = st.columns(2)
 
+    with col_t3:
+        st.markdown("**3. Proporsi Pengeluaran per Pendapatan**")
         urutan_income = [
             "Kurang dari IDR 1,000,000",
             "IDR 1,000,000 - IDR 2,499,999",
@@ -255,111 +280,83 @@ with tab1:
             "IDR 5,000,000 - IDR 9,999,999",
             "IDR 10,000,000 atau lebih"
         ]
-        label_income_pendek = ["< 1 Jt", "1 - 2,49 Jt", "2,5 - 4,99 Jt", "5 - 9,99 Jt", ">= 10 Jt"]
-        ct_inc = pd.crosstab(raw_data["avg_income"], raw_data["avgexpenses"], normalize="index") * 100
-        ct_inc = ct_inc.reindex(index=urutan_income, columns=urutan_expenses)
-        ct_inc.index = label_income_pendek
+        ct_inc = pd.crosstab(raw_data["avg_income"], res["target_series"], normalize="index") * 100
+        ct_inc = ct_inc.reindex(index=urutan_income, columns=[0, 1, 2])
+        ct_inc.index = ["< 1 Jt", "1–2,5 Jt", "2,5–5 Jt", "5–10 Jt", ">= 10 Jt"]
 
-        fig2, ax2 = plt.subplots(figsize=(6, 4))
-        fig2.patch.set_alpha(0.0)
-        ax2.patch.set_alpha(0.0)
-        ct_inc.plot(kind="bar", stacked=True, color=["#ef4444", "#f59e0b", "#3b82f6", "#10b981", "#8b5cf6"], ax=ax2)
-        ax2.set_ylabel("Persentase (%)")
-        ax2.set_xlabel("Pendapatan per bulan")
-        ax2.spines["top"].set_visible(False)
-        ax2.spines["right"].set_visible(False)
+        fig3, ax3 = plt.subplots(figsize=(5, 3.2), dpi=130)
+        fig3.patch.set_alpha(0.0)
+        ax3.patch.set_alpha(0.0)
+        ct_inc.plot(kind="bar", stacked=True, color=["#64748b", "#38bdf8", "#2dd4bf"], ax=ax3, width=0.55)
+        ax3.set_ylabel("Persentase (%)")
+        ax3.set_xlabel("")
+        ax3.spines["top"].set_visible(False)
+        ax3.spines["right"].set_visible(False)
         plt.xticks(rotation=0)
-        ax2.legend(title="Pengeluaran", fontsize=7.5, title_fontsize=8, loc="upper left", bbox_to_anchor=(0, 1.02))
+        ax3.legend(["Rendah", "Menengah", "Tinggi"], loc="upper right", frameon=True, facecolor="#0f172a")
         plt.tight_layout()
-        st.pyplot(fig2)
+        st.pyplot(fig3, use_container_width=True)
+        st.caption("Pendapatan >= 5 Jt didominasi segmen pengeluaran Tinggi (hijau toska).")
 
-        st.info("Kelompok berpendapatan >= IDR 5 juta memiliki porsi pengeluaran tinggi (>= IDR 500 ribu) jauh lebih besar dibanding kelompok < IDR 2,5 juta.")
-
-    with col_e2:
-        st.subheader("Pengeluaran menurut frekuensi belanja")
-        st.caption("Proporsi pengeluaran berdasarkan seberapa sering responden berbelanja.")
-
+    with col_t4:
+        st.markdown("**4. Proporsi Pengeluaran per Frekuensi**")
         urutan_freq = [
             "Kurang dari sebulan sekali",
             "Sekitar sebulan sekali",
             "2-3 kali sebulan",
             "Seminggu sekali atau lebih"
         ]
-        label_freq_pendek = ["< 1x/bln", "1x/bln", "2-3x/bln", ">= 1x/mgg"]
-        ct_freq = pd.crosstab(raw_data["shoppingfreq"], raw_data["avgexpenses"], normalize="index") * 100
-        ct_freq = ct_freq.reindex(index=urutan_freq, columns=urutan_expenses)
-        ct_freq.index = label_freq_pendek
+        ct_freq = pd.crosstab(raw_data["shoppingfreq"], res["target_series"], normalize="index") * 100
+        ct_freq = ct_freq.reindex(index=urutan_freq, columns=[0, 1, 2])
+        ct_freq.index = ["< 1x/bln", "1x/bln", "2–3x/bln", ">= 1x/mgg"]
 
-        fig3, ax3 = plt.subplots(figsize=(6, 4))
-        fig3.patch.set_alpha(0.0)
-        ax3.patch.set_alpha(0.0)
-        ct_freq.plot(kind="bar", stacked=True, color=["#ef4444", "#f59e0b", "#3b82f6", "#10b981", "#8b5cf6"], ax=ax3)
-        ax3.set_ylabel("Persentase (%)")
-        ax3.set_xlabel("Frekuensi belanja")
-        ax3.spines["top"].set_visible(False)
-        ax3.spines["right"].set_visible(False)
-        plt.xticks(rotation=0)
-        ax3.get_legend().remove()
-        plt.tight_layout()
-        st.pyplot(fig3)
-
-        st.info("Semakin sering frekuensi belanja (2–3 kali sebulan atau lebih), semakin besar proporsi pengeluaran pada segmen menengah hingga tinggi.")
-
-    st.markdown("---")
-
-    # Chart 4 & 5 Berdampingan: Distribusi Label 3 Kelas & Korelasi Spearman
-    col_e3, col_e4 = st.columns(2)
-
-    with col_e3:
-        st.subheader("Distribusi label (3 kelas)")
-        label_counts = res["target_series"].value_counts().sort_index()
-        label_names = ["Rendah\n(< 250rb)", "Menengah\n(250-499rb)", "Tinggi\n(>= 500rb)"]
-
-        fig4, ax4 = plt.subplots(figsize=(5.5, 4.2))
+        fig4, ax4 = plt.subplots(figsize=(5, 3.2), dpi=130)
         fig4.patch.set_alpha(0.0)
         ax4.patch.set_alpha(0.0)
-        bars4 = ax4.bar(label_names, label_counts.values, color=["#e11d48", "#10b981", "#f59e0b"], width=0.55)
-        ax4.set_ylabel("Jumlah responden")
-        ax4.set_ylim(0, 160)
+        ct_freq.plot(kind="bar", stacked=True, color=["#64748b", "#38bdf8", "#2dd4bf"], ax=ax4, width=0.55)
+        ax4.set_ylabel("Persentase (%)")
+        ax4.set_xlabel("")
         ax4.spines["top"].set_visible(False)
         ax4.spines["right"].set_visible(False)
-        for bar in bars4:
-            h = bar.get_height()
-            pct = h / len(raw_data) * 100
-            ax4.text(bar.get_x() + bar.get_width() / 2, h + 3, f"{int(h)} ({pct:.2f}%)", ha="center", fontsize=9, color="white")
+        plt.xticks(rotation=0)
+        ax4.get_legend().remove()
         plt.tight_layout()
-        st.pyplot(fig4)
+        st.pyplot(fig4, use_container_width=True)
+        st.caption("Belanja >= 2–3x/bln meningkatkan porsi pengeluaran Menengah & Tinggi.")
 
-        st.info("Penggabungan 5 kategori menjadi 3 kelas ordinal menghasilkan proporsi yang lebih seimbang dan layak untuk klasifikasi multi-kelas.")
+    st.divider()
 
-    with col_e4:
-        st.subheader("Korelasi antar fitur utama")
-        df_fe = res["df_fe"].copy()
-        df_fe["target_3kelas"] = res["target_series"]
-        df_fe["income_num"] = df_fe["avg_income"].map({
-            "Kurang dari IDR 1,000,000": 0,
-            "IDR 1,000,000 - IDR 2,499,999": 1,
-            "IDR 2,500,000 - IDR 4,999,999": 2,
-            "IDR 5,000,000 - IDR 9,999,999": 3,
-            "IDR 10,000,000 atau lebih": 4
-        })
-        df_fe["freq_num"] = df_fe["shoppingfreq"].map({
-            "Kurang dari sebulan sekali": 0,
-            "Sekitar sebulan sekali": 1,
-            "2-3 kali sebulan": 2,
-            "Seminggu sekali atau lebih": 3
-        })
+    # 3. Heatmap Korelasi Fitur Utama
+    st.markdown("**5. Korelasi Spearman Antar Fitur Utama**")
+    df_fe = res["df_fe"].copy()
+    df_fe["target_3kelas"] = res["target_series"]
+    df_fe["income_num"] = df_fe["avg_income"].map({
+        "Kurang dari IDR 1,000,000": 0,
+        "IDR 1,000,000 - IDR 2,499,999": 1,
+        "IDR 2,500,000 - IDR 4,999,999": 2,
+        "IDR 5,000,000 - IDR 9,999,999": 3,
+        "IDR 10,000,000 atau lebih": 4
+    })
+    df_fe["freq_num"] = df_fe["shoppingfreq"].map({
+        "Kurang dari sebulan sekali": 0,
+        "Sekitar sebulan sekali": 1,
+        "2-3 kali sebulan": 2,
+        "Seminggu sekali atau lebih": 3
+    })
 
-        fitur_corr = ["target_3kelas", "income_num", "freq_num", "age", "mean_OAP", "mean_OAN", "mean_SA", "pricefashion"]
-        fig5, ax5 = plt.subplots(figsize=(5.8, 4.2))
-        fig5.patch.set_alpha(0.0)
-        sns.heatmap(df_fe[fitur_corr].corr(method="spearman"), annot=True, fmt=".2f", cmap="RdYlBu_r", center=0, ax=ax5, cbar=True)
-        plt.xticks(rotation=30, ha="right", fontsize=8.5)
-        plt.yticks(rotation=0, fontsize=8.5)
-        plt.tight_layout()
-        st.pyplot(fig5)
-
-        st.info("Pendapatan (`income_num`, r = 0,31) dan frekuensi belanja (`freq_num`, r = 0,22) memiliki korelasi positif paling nyata terhadap kelas pengeluaran.")
+    fitur_corr = ["target_3kelas", "income_num", "freq_num", "age", "mean_OAP", "mean_OAN", "mean_SA", "pricefashion"]
+    fig5, ax5 = plt.subplots(figsize=(7.2, 3.4), dpi=130)
+    fig5.patch.set_alpha(0.0)
+    sns.heatmap(
+        df_fe[fitur_corr].corr(method="spearman"),
+        annot=True, fmt=".2f", cmap="GnBu", vmin=-0.3, vmax=0.6,
+        ax=ax5, cbar=True, annot_kws={"size": 7.5}
+    )
+    plt.xticks(rotation=25, ha="right")
+    plt.yticks(rotation=0)
+    plt.tight_layout()
+    st.pyplot(fig5, use_container_width=True)
+    st.caption("Pendapatan (`income_num`, r = 0,31) dan frekuensi belanja (`freq_num`, r = 0,22) berkorelasi paling positif terhadap tingkat pengeluaran.")
 
 # ==========================================
 # TAB 2: HASIL PEMODELAN
@@ -374,8 +371,8 @@ with tab2:
     dt_cv = res["dt_cv"]
     rf_cv = res["rf_cv"]
 
-    # 1. Tabel Perbandingan Performa (Gaya Tabel Subbab 3.4)
-    st.subheader("Perbandingan performa")
+    # 1. Tabel Perbandingan Performa
+    st.markdown("**1. Perbandingan Metrik Evaluasi**")
     perf_df = pd.DataFrame({
         "Model": [
             "Decision Tree (Train)",
@@ -389,47 +386,38 @@ with tab2:
             f"{accuracy_score(y_train, y_pred_rf_train)*100:.2f}%",
             f"{accuracy_score(y_test, y_pred_rf_test)*100:.2f}%"
         ],
-        "Precision (Macro)": [
+        "Precision": [
             f"{precision_score(y_train, y_pred_dt_train, average='macro', zero_division=0)*100:.2f}%",
             f"{precision_score(y_test, y_pred_dt_test, average='macro', zero_division=0)*100:.2f}%",
             f"{precision_score(y_train, y_pred_rf_train, average='macro', zero_division=0)*100:.2f}%",
             f"{precision_score(y_test, y_pred_rf_test, average='macro', zero_division=0)*100:.2f}%"
         ],
-        "Recall (Macro)": [
+        "Recall": [
             f"{recall_score(y_train, y_pred_dt_train, average='macro', zero_division=0)*100:.2f}%",
             f"{recall_score(y_test, y_pred_dt_test, average='macro', zero_division=0)*100:.2f}%",
             f"{recall_score(y_train, y_pred_rf_train, average='macro', zero_division=0)*100:.2f}%",
             f"{recall_score(y_test, y_pred_rf_test, average='macro', zero_division=0)*100:.2f}%"
         ],
-        "F1-score (Macro)": [
+        "F1-Score": [
             f"{f1_score(y_train, y_pred_dt_train, average='macro', zero_division=0)*100:.2f}%",
             f"{f1_score(y_test, y_pred_dt_test, average='macro', zero_division=0)*100:.2f}%",
             f"{f1_score(y_train, y_pred_rf_train, average='macro', zero_division=0)*100:.2f}%",
             f"{f1_score(y_test, y_pred_rf_test, average='macro', zero_division=0)*100:.2f}%"
         ],
         "Mean 5-Fold CV": [
-            "-",
+            "—",
             f"{dt_cv['test_accuracy'].mean()*100:.2f}%",
-            "-",
+            "—",
             f"{rf_cv['test_accuracy'].mean()*100:.2f}%"
         ]
     })
     st.dataframe(perf_df, use_container_width=True, hide_index=True)
+    st.caption("Baseline kelas mayoritas (Rendah): 43,01% pada data uji. Metrik Precision, Recall, dan F1-Score dihitung menggunakan rata-rata Macro.")
 
-    st.caption(
-        "Acuan tambahan, selalu menebak kelas mayoritas data latih (Rendah < 250rb): 43,01% pada data test.\n"
-        "**Arti tiap metrik:** **Accuracy** = proporsi tebakan benar dari seluruh responden uji; "
-        "**Precision** = ketepatan prediksi pada tiap kelas pengeluaran; "
-        "**Recall** = seberapa banyak responden aktual pada tiap kelas yang berhasil dikenali; "
-        "**F1-score** = rata-rata harmonis antara precision dan recall."
-    )
+    st.divider()
 
-    st.markdown("---")
-
-    # 2. Confusion Matrix (Data Test) Berdampingan + Ringkasan Angka (Gaya Gambar 3.13)
-    st.subheader("Confusion matrix (data test)")
-    st.caption("Kotak diagonal (kiri atas ke kanan bawah) adalah jumlah tebakan model yang benar.")
-
+    # 2. Confusion Matrix Berdampingan
+    st.markdown("**2. Confusion Matrix pada Data Uji (n = 93)**")
     cm_dt = confusion_matrix(y_test, y_pred_dt_test)
     cm_rf = confusion_matrix(y_test, y_pred_rf_test)
     kelas_labels = ["Rendah", "Menengah", "Tinggi"]
@@ -437,113 +425,93 @@ with tab2:
     col_cm1, col_cm2 = st.columns(2)
 
     with col_cm1:
-        st.markdown("**Decision Tree**")
-        fig_cm1, ax_cm1 = plt.subplots(figsize=(5.2, 4.2))
+        st.caption("Decision Tree")
+        fig_cm1, ax_cm1 = plt.subplots(figsize=(4.2, 3.2), dpi=130)
         fig_cm1.patch.set_alpha(0.0)
-        sns.heatmap(cm_dt, annot=True, fmt="d", cmap="Oranges", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm1, annot_kws={"size": 14, "weight": "bold"})
+        sns.heatmap(cm_dt, annot=True, fmt="d", cmap="Blues", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm1, annot_kws={"size": 11, "weight": "bold"})
         ax_cm1.set_xlabel("Prediksi")
         ax_cm1.set_ylabel("Aktual")
         plt.tight_layout()
-        st.pyplot(fig_cm1)
-
-        benar_dt = np.trace(cm_dt)
-        salah_dt = len(y_test) - benar_dt
-        st.markdown(
-            f"""
-            * **{cm_dt[0,0]}** responden kelas Rendah ditebak benar.
-            * **{cm_dt[1,1]}** responden kelas Menengah ditebak benar.
-            * **{cm_dt[2,2]}** responden kelas Tinggi ditebak benar.
-            * Total **{benar_dt}** tebakan benar dan **{salah_dt}** salah dari 93 data uji.
-            * *Selisih accuracy train dan test: +49,46 poin (indikasi overfitting pada pohon tunggal).*
-            """
-        )
+        st.pyplot(fig_cm1, use_container_width=True)
+        st.caption(f"Benar: {np.trace(cm_dt)} dari 93 responden (selisih train–test +49,46 poin).")
 
     with col_cm2:
-        st.markdown("**Random Forest**")
-        fig_cm2, ax_cm2 = plt.subplots(figsize=(5.2, 4.2))
+        st.caption("Random Forest")
+        fig_cm2, ax_cm2 = plt.subplots(figsize=(4.2, 3.2), dpi=130)
         fig_cm2.patch.set_alpha(0.0)
-        sns.heatmap(cm_rf, annot=True, fmt="d", cmap="Oranges", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm2, annot_kws={"size": 14, "weight": "bold"})
+        sns.heatmap(cm_rf, annot=True, fmt="d", cmap="Teal" if "Teal" in plt.colormaps() else "GnBu", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm2, annot_kws={"size": 11, "weight": "bold"})
         ax_cm2.set_xlabel("Prediksi")
         ax_cm2.set_ylabel("Aktual")
         plt.tight_layout()
-        st.pyplot(fig_cm2)
+        st.pyplot(fig_cm2, use_container_width=True)
+        st.caption(f"Benar: {np.trace(cm_rf)} dari 93 responden (Recall Rendah 72,50%, Precision Tinggi 66,67%).")
 
-        benar_rf = np.trace(cm_rf)
-        salah_rf = len(y_test) - benar_rf
-        st.markdown(
-            f"""
-            * **{cm_rf[0,0]}** responden kelas Rendah ditebak benar (Recall 72,50%).
-            * **{cm_rf[1,1]}** responden kelas Menengah ditebak benar (Recall 35,14%).
-            * **{cm_rf[2,2]}** responden kelas Tinggi ditebak benar (Precision 66,67%).
-            * Total **{benar_rf}** tebakan benar dan **{salah_rf}** salah dari 93 data uji.
-            * *Mean CV Accuracy naik ke 51,88% (+11,68 poin dibanding Decision Tree).*
-            """
+    st.divider()
+
+    # 3. Validasi Silang & Feature Importance Berdampingan
+    col_m1, col_m2 = st.columns(2)
+
+    with col_m1:
+        st.markdown("**3. Stabilitas Stratified 5-Fold CV**")
+        fig_cv, ax_cv = plt.subplots(figsize=(4.8, 3.3), dpi=130)
+        fig_cv.patch.set_alpha(0.0)
+        ax_cv.patch.set_alpha(0.0)
+        folds = [f"F{i}" for i in range(1, 6)]
+        ax_cv.plot(folds, dt_cv["test_accuracy"] * 100, marker="o", label="Decision Tree (40,20%)", color="#64748b", linewidth=1.8)
+        ax_cv.plot(folds, rf_cv["test_accuracy"] * 100, marker="s", label="Random Forest (51,88%)", color="#38bdf8", linewidth=2.0)
+        ax_cv.set_ylabel("Accuracy (%)")
+        ax_cv.set_ylim(25, 68)
+        ax_cv.spines["top"].set_visible(False)
+        ax_cv.spines["right"].set_visible(False)
+        ax_cv.grid(True, linestyle="--", alpha=0.2)
+        ax_cv.legend(loc="lower right", frameon=True, facecolor="#0f172a")
+        plt.tight_layout()
+        st.pyplot(fig_cv, use_container_width=True)
+        st.caption("Random Forest lebih konsisten (+11,68 poin rata-rata akurasi CV).")
+
+    with col_m2:
+        st.markdown("**4. Top 7 Fitur Paling Berpengaruh (RF)**")
+        feat_imp = pd.Series(res["rf_model"].feature_importances_, index=res["X_train"].columns).sort_values(ascending=False).head(7) * 100
+        feat_imp_plot = feat_imp.sort_values()
+
+        fig_fi, ax_fi = plt.subplots(figsize=(4.8, 3.3), dpi=130)
+        fig_fi.patch.set_alpha(0.0)
+        ax_fi.patch.set_alpha(0.0)
+        bars_fi = ax_fi.barh(feat_imp_plot.index, feat_imp_plot.values, color="#2dd4bf", height=0.55)
+        ax_fi.set_xlabel("Importance (%)")
+        ax_fi.set_xlim(0, feat_imp_plot.max() + 2.5)
+        ax_fi.spines["top"].set_visible(False)
+        ax_fi.spines["right"].set_visible(False)
+        ax_fi.grid(axis="x", linestyle="--", alpha=0.2)
+        for bar in bars_fi:
+            w = bar.get_width()
+            ax_fi.text(w + 0.2, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", fontsize=7.5, color="#e2e8f0")
+        plt.tight_layout()
+        st.pyplot(fig_fi, use_container_width=True)
+        st.caption("Variabel sikap psikologis, usia, dan pendapatan mendominasi pemisahan.")
+
+    st.divider()
+
+    # 4. Kesimpulan Pemilihan Model & Visualisasi Pohon Keputusan
+    st.markdown("**5. Model Terpilih & Struktur Pohon Keputusan**")
+    st.info(
+        "**Model Terpilih: Random Forest.** Meskipun pohon tunggal (*Decision Tree*) mencatat akurasi 50,54% pada satu pembagian acak, "
+        "model tersebut mengalami *overfitting* ekstrem (akurasi latih 100%). **Random Forest** jauh lebih stabil pada pengujian lintas lipatan "
+        "(*Mean 5-Fold CV* **51,88%** vs **40,20%**)."
+    )
+
+    with st.expander("Lihat Visualisasi Struktur Decision Tree (Kedalaman 2)"):
+        fig_tree, ax_tree = plt.subplots(figsize=(10, 4.2), dpi=130)
+        fig_tree.patch.set_alpha(0.0)
+        plot_tree(
+            res["dt_model"],
+            feature_names=list(res["X_train"].columns),
+            class_names=["Rendah", "Menengah", "Tinggi"],
+            filled=True,
+            rounded=True,
+            max_depth=2,
+            fontsize=7,
+            ax=ax_tree
         )
-
-    st.markdown("---")
-
-    # 3. Validasi Silang (Stratified 5-Fold Cross-Validation)
-    st.subheader("Validasi stabilitas model (Stratified 5-Fold Cross-Validation)")
-    fig_cv, ax_cv = plt.subplots(figsize=(9, 3.4))
-    fig_cv.patch.set_alpha(0.0)
-    ax_cv.patch.set_alpha(0.0)
-    folds = [f"Fold {i}" for i in range(1, 6)]
-    ax_cv.plot(folds, dt_cv["test_accuracy"] * 100, marker="o", label="Decision Tree (Mean: 40,20%)", color="#60a5fa", linewidth=2.2)
-    ax_cv.plot(folds, rf_cv["test_accuracy"] * 100, marker="s", label="Random Forest (Mean: 51,88%)", color="#f59e0b", linewidth=2.2)
-    ax_cv.set_ylabel("Accuracy (%)")
-    ax_cv.set_ylim(25, 70)
-    ax_cv.spines["top"].set_visible(False)
-    ax_cv.spines["right"].set_visible(False)
-    ax_cv.grid(True, linestyle="--", alpha=0.25)
-    ax_cv.legend()
-    plt.tight_layout()
-    st.pyplot(fig_cv)
-
-    st.markdown("---")
-
-    # 4. Model yang Dipilih & Feature Importance (Gaya Gambar 3.14)
-    st.subheader("Model yang dipilih")
-    st.success(
-        "**Random Forest**, berdasarkan stabilitas generalisasi pada Stratified 5-Fold Cross-Validation "
-        "(Mean Accuracy Random Forest **51,88%**, Decision Tree **40,20%**)."
-    )
-    st.warning(
-        "Meskipun akurasi Decision Tree sedikit lebih tinggi pada satu pembagian acak (50,54% vs 47,31%), "
-        "pohon tunggal rentan mengalami *overfitting* pada 79 fitur hasil *encoding*. Random Forest jauh lebih "
-        "stabil di seluruh lipatan validasi (mencapai **58,14%** pada Fold 3 dan Fold 4)."
-    )
-
-    st.subheader("Fitur yang paling dipakai Random Forest")
-    feat_imp = pd.Series(res["rf_model"].feature_importances_, index=res["X_train"].columns).sort_values(ascending=False).head(8) * 100
-    feat_imp_plot = feat_imp.sort_values()
-
-    fig_fi, ax_fi = plt.subplots(figsize=(9, 3.8))
-    fig_fi.patch.set_alpha(0.0)
-    ax_fi.patch.set_alpha(0.0)
-    bars_fi = ax_fi.barh(feat_imp_plot.index, feat_imp_plot.values, color="#f59e0b", height=0.6)
-    ax_fi.set_xlabel("Tingkat Kepentingan Fitur (%)")
-    ax_fi.set_xlim(0, feat_imp_plot.max() + 2.5)
-    ax_fi.spines["top"].set_visible(False)
-    ax_fi.spines["right"].set_visible(False)
-    ax_fi.grid(axis="x", linestyle="--", alpha=0.25)
-    for bar in bars_fi:
-        w = bar.get_width()
-        ax_fi.text(w + 0.2, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", fontsize=9, color="white")
-    plt.tight_layout()
-    st.pyplot(fig_fi)
-
-    st.subheader("Struktur Decision Tree (ditampilkan sampai kedalaman 2)")
-    fig_tree, ax_tree = plt.subplots(figsize=(14, 5.5))
-    fig_tree.patch.set_alpha(0.0)
-    plot_tree(
-        res["dt_model"],
-        feature_names=list(res["X_train"].columns),
-        class_names=["Rendah", "Menengah", "Tinggi"],
-        filled=True,
-        rounded=True,
-        max_depth=2,
-        fontsize=8,
-        ax=ax_tree
-    )
-    plt.tight_layout()
-    st.pyplot(fig_tree)
+        plt.tight_layout()
+        st.pyplot(fig_tree, use_container_width=True)
