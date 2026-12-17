@@ -537,7 +537,7 @@ with tab2:
     fig_tree.patch.set_alpha(0.0)
     plot_tree(
         res["dt_model"],
-        feature_names=res["X_train"].columns,
+        feature_names=list(res["X_train"].columns),
         class_names=["Rendah", "Menengah", "Tinggi"],
         filled=True,
         rounded=True,
