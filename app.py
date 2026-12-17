@@ -532,9 +532,9 @@ with tab2:
             impurity=True,
             ax=ax_tree
         )
-
-        # Paksa warna teks menjadi hitam pekat & kotak cerah agar kontras maksimal
-       for text_obj in annotations:
+        
+# Paksa warna teks, kotak, dan garis panah penghubung agar kontras maksimal
+        for text_obj in annotations:
             text_obj.set_color("#0f172a")
             text_obj.set_fontweight("medium")
             bbox = text_obj.get_bbox_patch()
