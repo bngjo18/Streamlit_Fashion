@@ -534,13 +534,16 @@ with tab2:
         )
 
         # Paksa warna teks menjadi hitam pekat & kotak cerah agar kontras maksimal
-        for text_obj in annotations:
+       for text_obj in annotations:
             text_obj.set_color("#0f172a")
             text_obj.set_fontweight("medium")
             bbox = text_obj.get_bbox_patch()
             if bbox is not None:
                 bbox.set_edgecolor("#475569")
                 bbox.set_linewidth(1.1)
+            if text_obj.arrow_patch is not None:
+                text_obj.arrow_patch.set_color("#1e293b")
+                text_obj.arrow_patch.set_linewidth(1.3)
 
         plt.tight_layout(pad=1.2)
         st.pyplot(fig_tree, use_container_width=True)
