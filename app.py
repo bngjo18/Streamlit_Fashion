@@ -550,6 +550,7 @@ with tab2:
         )
 
         # Paksa warna teks, kotak, dan garis panah penghubung agar kontras maksimal
+# Paksa warna teks, kotak, dan garis panah penghubung agar kontras maksimal
         for text_obj in annotations:
             text_obj.set_color("#0f172a")
             text_obj.set_fontweight("medium")
@@ -563,7 +564,3 @@ with tab2:
 
         plt.tight_layout(pad=1.2)
         st.pyplot(fig_tree, use_container_width=True)
-                w = bar.get_width()
-                ax_prob.text(w + 1.8, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", fontsize=8.5, color="#e2e8f0")
-            plt.tight_layout()
-            st.pyplot(fig_prob, use_container_width=True)
