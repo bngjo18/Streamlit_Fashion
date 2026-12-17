@@ -1,8 +1,6 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import joblib
-import os
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
@@ -48,7 +46,7 @@ plt.rcParams.update({
 })
 
 # ==========================================
-# LOAD, PREPROCESS, TRAIN & EXPORT JOBLIB
+# LOAD & PREPROCESS DATA (CACHED)
 # ==========================================
 @st.cache_data
 def load_raw_data():
@@ -159,15 +157,6 @@ def prepare_and_train():
     y_pred_rf_train = rf_model.predict(X_train)
     y_pred_rf_test  = rf_model.predict(X_test)
 
-    # Simpan model terbaik (rf_model) beserta daftar fitur & nilai median ke joblib
-    model_artifact = {
-        "model": rf_model,
-        "feature_columns": list(X_train.columns),
-        "default_values": X_train.median(numeric_only=True).to_dict(),
-        "class_names": ["Rendah (< IDR 250.000)", "Menengah (IDR 250.000 – 499.999)", "Tinggi (>= IDR 500.000)"]
-    }
-    joblib.dump(model_artifact, "rf_fastfashion_model.joblib")
-
     # 5. Stratified 5-Fold Cross-Validation
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     scoring = ["accuracy", "f1_macro", "f1_weighted"]
@@ -188,8 +177,7 @@ def prepare_and_train():
         "y_pred_rf_test": y_pred_rf_test,
         "dt_cv": dt_cv,
         "rf_cv": rf_cv,
-        "target_series": y,
-        "artifact_path": "rf_fastfashion_model.joblib"
+        "target_series": y
     }
 
 raw_data = load_raw_data()
@@ -227,16 +215,12 @@ with st.expander("Ringkasan Metodologi & Definisi Fitur"):
     )
 
 # ==========================================
-# TIGA TAB UTAMA (EDA, PEMODELAN & SIMULASI)
+# DUA TAB UTAMA (TANPA SIMULASI)
 # ==========================================
-tab1, tab2, tab3 = st.tabs([
-    "Eksplorasi Data (EDA)",
-    "Hasil Evaluasi Model",
-    "Simulasi Prediksi Interaktif"
-])
+tab1, tab2 = st.tabs(["Eksplorasi Data", "Hasil Pemodelan"])
 
 # ==========================================
-# TAB 1: EKSPLORASI DATA (DATA UNDERSTANDING)
+# TAB 1: EKSPLORASI DATA
 # ==========================================
 with tab1:
     st.caption("Dataset bersih terdiri dari 307 baris dan 40 kolom awal tanpa nilai hilang maupun duplikat.")
@@ -390,7 +374,7 @@ with tab1:
     st.caption("Pendapatan (`income_num`, r = 0,31) dan frekuensi belanja (`freq_num`, r = 0,22) berkorelasi paling positif terhadap tingkat pengeluaran.")
 
 # ==========================================
-# TAB 2: HASIL EVALUASI MODEL
+# TAB 2: HASIL PEMODELAN
 # ==========================================
 with tab2:
     y_train = res["y_train"]
@@ -550,7 +534,6 @@ with tab2:
         )
 
         # Paksa warna teks, kotak, dan garis panah penghubung agar kontras maksimal
-# Paksa warna teks, kotak, dan garis panah penghubung agar kontras maksimal
         for text_obj in annotations:
             text_obj.set_color("#0f172a")
             text_obj.set_fontweight("medium")
