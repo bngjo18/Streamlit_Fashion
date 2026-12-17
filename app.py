@@ -542,7 +542,7 @@ with tab2:
         filled=True,
         rounded=True,
         max_depth=2,
-        fontsize=8.5,
+        fontsize=8,
         ax=ax_tree
     )
     plt.tight_layout()
