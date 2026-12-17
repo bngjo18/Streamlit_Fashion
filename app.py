@@ -12,22 +12,37 @@ from sklearn.metrics import (
 )
 
 # ==========================================
-# KONFIGURASI HALAMAN (CENTERED & MINIMALIS)
+# KONFIGURASI HALAMAN & LEBAR OPTIMAL (~1050px)
 # ==========================================
 st.set_page_config(
     page_title="Analisis Pengeluaran Fast-Fashion Gen Z",
     page_icon="📊",
-    layout="centered"
+    layout="wide"
+)
+
+st.markdown(
+    """
+    <style>
+        .block-container {
+            max-width: 1050px;
+            padding-top: 2rem;
+            padding-bottom: 2.5rem;
+            padding-left: 2rem;
+            padding-right: 2rem;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True
 )
 
 plt.style.use("dark_background")
 plt.rcParams.update({
-    "font.size": 8.5,
-    "axes.titlesize": 9.5,
-    "axes.labelsize": 8.5,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 7.5
+    "font.size": 9.5,
+    "axes.titlesize": 10.5,
+    "axes.labelsize": 9.5,
+    "xtick.labelsize": 8.5,
+    "ytick.labelsize": 8.5,
+    "legend.fontsize": 8.5
 })
 
 # ==========================================
@@ -173,9 +188,9 @@ res = prepare_and_train()
 # ==========================================
 st.markdown(
     """
-    <div style="border-left: 4px solid #38bdf8; background-color: rgba(56, 189, 248, 0.08); padding: 16px 20px; border-radius: 8px; margin-bottom: 16px;">
-        <h3 style="margin: 0 0 6px 0; font-size: 1.35rem; color: #f8fafc;">Prediksi Tingkat Pengeluaran Fast-Fashion Generasi Z</h3>
-        <p style="margin: 0; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+    <div style="border-left: 5px solid #38bdf8; background-color: rgba(56, 189, 248, 0.10); padding: 20px 24px; border-radius: 10px; margin-bottom: 20px;">
+        <h2 style="margin: 0 0 8px 0; font-size: 1.6rem; color: #f8fafc;">📊 Prediksi Tingkat Pengeluaran Fast-Fashion Generasi Z</h2>
+        <p style="margin: 0; font-size: 0.98rem; color: #cbd5e1; line-height: 1.55;">
             Klasifikasi kategori pengeluaran bulanan konsumen Gen Z menggunakan algoritma <b>Decision Tree</b> dan <b>Random Forest</b>
             berdasarkan profil demografis, kebiasaan belanja, dan sikap psikologis.
         </p>
@@ -185,8 +200,8 @@ st.markdown(
 )
 
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("Responden", f"{raw_data.shape[0]}")
-c2.metric("Fitur Akhir", f"{res['X_train'].shape[1]}")
+c1.metric("Responden", f"{raw_data.shape[0]} Orang")
+c2.metric("Fitur Akhir", f"{res['X_train'].shape[1]} Fitur")
 c3.metric("Target Kelas", "3 Kelas")
 c4.metric("Mean CV (RF)", f"{res['rf_cv']['test_accuracy'].mean()*100:.2f}%")
 
@@ -219,14 +234,14 @@ with tab1:
     ]
     label_exp_pendek = ["< 100rb", "100–249rb", "250–499rb", "500–999rb", ">= 1 Jt"]
 
-    # 1. Distribusi Kategori Pengeluaran Awal & Setelah Penggabungan (2 Kolom Proporsional)
+    # 1. Distribusi Kategori Pengeluaran Awal & Setelah Penggabungan
     col_t1, col_t2 = st.columns(2)
 
     with col_t1:
-        st.markdown("**1. Sebaran Pengeluaran Awal (5 Kategori)**")
+        st.markdown("##### 1. Sebaran Pengeluaran Awal (5 Kategori)")
         exp_counts = raw_data["avgexpenses"].value_counts().reindex(urutan_expenses)
 
-        fig1, ax1 = plt.subplots(figsize=(5, 3.2), dpi=130)
+        fig1, ax1 = plt.subplots(figsize=(5.5, 3.6), dpi=140)
         fig1.patch.set_alpha(0.0)
         ax1.patch.set_alpha(0.0)
         bars = ax1.bar(label_exp_pendek, exp_counts.values, color="#38bdf8", width=0.55)
@@ -235,21 +250,21 @@ with tab1:
         ax1.spines["top"].set_visible(False)
         ax1.spines["right"].set_visible(False)
         ax1.grid(axis="y", linestyle="--", alpha=0.2)
-        plt.xticks(rotation=15)
+        plt.xticks(rotation=12)
         for bar in bars:
             h = bar.get_height()
             pct = h / len(raw_data) * 100
-            ax1.text(bar.get_x() + bar.get_width() / 2, h + 3, f"{int(h)}\n({pct:.1f}%)", ha="center", fontsize=7, color="#e2e8f0")
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 3, f"{int(h)}\n({pct:.1f}%)", ha="center", fontsize=8, color="#e2e8f0")
         plt.tight_layout()
         st.pyplot(fig1, use_container_width=True)
         st.caption("Kategori ekstrem (< 100rb dan >= 1 Jt) masing-masing di bawah 6%, sehingga digabung.")
 
     with col_t2:
-        st.markdown("**2. Distribusi Target Baru (3 Kelas)**")
+        st.markdown("##### 2. Distribusi Target Baru (3 Kelas)")
         label_counts = res["target_series"].value_counts().sort_index()
         label_names = ["Rendah\n(< 250rb)", "Menengah\n(250–499rb)", "Tinggi\n(>= 500rb)"]
 
-        fig2, ax2 = plt.subplots(figsize=(5, 3.2), dpi=130)
+        fig2, ax2 = plt.subplots(figsize=(5.5, 3.6), dpi=140)
         fig2.patch.set_alpha(0.0)
         ax2.patch.set_alpha(0.0)
         bars2 = ax2.bar(label_names, label_counts.values, color=["#64748b", "#38bdf8", "#2dd4bf"], width=0.5)
@@ -261,7 +276,7 @@ with tab1:
         for bar in bars2:
             h = bar.get_height()
             pct = h / len(raw_data) * 100
-            ax2.text(bar.get_x() + bar.get_width() / 2, h + 3, f"{int(h)} ({pct:.1f}%)", ha="center", fontsize=7.5, color="#e2e8f0")
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + 3, f"{int(h)} ({pct:.1f}%)", ha="center", fontsize=8.5, color="#e2e8f0")
         plt.tight_layout()
         st.pyplot(fig2, use_container_width=True)
         st.caption("Penggabungan menjadi 3 kelas menghasilkan proporsi yang jauh lebih seimbang.")
@@ -272,7 +287,7 @@ with tab1:
     col_t3, col_t4 = st.columns(2)
 
     with col_t3:
-        st.markdown("**3. Proporsi Pengeluaran per Pendapatan**")
+        st.markdown("##### 3. Proporsi Pengeluaran per Pendapatan")
         urutan_income = [
             "Kurang dari IDR 1,000,000",
             "IDR 1,000,000 - IDR 2,499,999",
@@ -284,7 +299,7 @@ with tab1:
         ct_inc = ct_inc.reindex(index=urutan_income, columns=[0, 1, 2])
         ct_inc.index = ["< 1 Jt", "1–2,5 Jt", "2,5–5 Jt", "5–10 Jt", ">= 10 Jt"]
 
-        fig3, ax3 = plt.subplots(figsize=(5, 3.2), dpi=130)
+        fig3, ax3 = plt.subplots(figsize=(5.5, 3.6), dpi=140)
         fig3.patch.set_alpha(0.0)
         ax3.patch.set_alpha(0.0)
         ct_inc.plot(kind="bar", stacked=True, color=["#64748b", "#38bdf8", "#2dd4bf"], ax=ax3, width=0.55)
@@ -299,7 +314,7 @@ with tab1:
         st.caption("Pendapatan >= 5 Jt didominasi segmen pengeluaran Tinggi (hijau toska).")
 
     with col_t4:
-        st.markdown("**4. Proporsi Pengeluaran per Frekuensi**")
+        st.markdown("##### 4. Proporsi Pengeluaran per Frekuensi")
         urutan_freq = [
             "Kurang dari sebulan sekali",
             "Sekitar sebulan sekali",
@@ -310,7 +325,7 @@ with tab1:
         ct_freq = ct_freq.reindex(index=urutan_freq, columns=[0, 1, 2])
         ct_freq.index = ["< 1x/bln", "1x/bln", "2–3x/bln", ">= 1x/mgg"]
 
-        fig4, ax4 = plt.subplots(figsize=(5, 3.2), dpi=130)
+        fig4, ax4 = plt.subplots(figsize=(5.5, 3.6), dpi=140)
         fig4.patch.set_alpha(0.0)
         ax4.patch.set_alpha(0.0)
         ct_freq.plot(kind="bar", stacked=True, color=["#64748b", "#38bdf8", "#2dd4bf"], ax=ax4, width=0.55)
@@ -327,7 +342,7 @@ with tab1:
     st.divider()
 
     # 3. Heatmap Korelasi Fitur Utama
-    st.markdown("**5. Korelasi Spearman Antar Fitur Utama**")
+    st.markdown("##### 5. Korelasi Spearman Antar Fitur Utama")
     df_fe = res["df_fe"].copy()
     df_fe["target_3kelas"] = res["target_series"]
     df_fe["income_num"] = df_fe["avg_income"].map({
@@ -345,12 +360,12 @@ with tab1:
     })
 
     fitur_corr = ["target_3kelas", "income_num", "freq_num", "age", "mean_OAP", "mean_OAN", "mean_SA", "pricefashion"]
-    fig5, ax5 = plt.subplots(figsize=(7.2, 3.4), dpi=130)
+    fig5, ax5 = plt.subplots(figsize=(8.5, 4.0), dpi=140)
     fig5.patch.set_alpha(0.0)
     sns.heatmap(
         df_fe[fitur_corr].corr(method="spearman"),
         annot=True, fmt=".2f", cmap="GnBu", vmin=-0.3, vmax=0.6,
-        ax=ax5, cbar=True, annot_kws={"size": 7.5}
+        ax=ax5, cbar=True, annot_kws={"size": 8.5}
     )
     plt.xticks(rotation=25, ha="right")
     plt.yticks(rotation=0)
@@ -372,7 +387,7 @@ with tab2:
     rf_cv = res["rf_cv"]
 
     # 1. Tabel Perbandingan Performa
-    st.markdown("**1. Perbandingan Metrik Evaluasi**")
+    st.markdown("##### 1. Perbandingan Metrik Evaluasi")
     perf_df = pd.DataFrame({
         "Model": [
             "Decision Tree (Train)",
@@ -417,7 +432,7 @@ with tab2:
     st.divider()
 
     # 2. Confusion Matrix Berdampingan
-    st.markdown("**2. Confusion Matrix pada Data Uji (n = 93)**")
+    st.markdown("##### 2. Confusion Matrix pada Data Uji (n = 93)")
     cm_dt = confusion_matrix(y_test, y_pred_dt_test)
     cm_rf = confusion_matrix(y_test, y_pred_rf_test)
     kelas_labels = ["Rendah", "Menengah", "Tinggi"]
@@ -426,9 +441,9 @@ with tab2:
 
     with col_cm1:
         st.caption("Decision Tree")
-        fig_cm1, ax_cm1 = plt.subplots(figsize=(4.2, 3.2), dpi=130)
+        fig_cm1, ax_cm1 = plt.subplots(figsize=(4.6, 3.5), dpi=140)
         fig_cm1.patch.set_alpha(0.0)
-        sns.heatmap(cm_dt, annot=True, fmt="d", cmap="Blues", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm1, annot_kws={"size": 11, "weight": "bold"})
+        sns.heatmap(cm_dt, annot=True, fmt="d", cmap="Blues", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm1, annot_kws={"size": 12, "weight": "bold"})
         ax_cm1.set_xlabel("Prediksi")
         ax_cm1.set_ylabel("Aktual")
         plt.tight_layout()
@@ -437,9 +452,9 @@ with tab2:
 
     with col_cm2:
         st.caption("Random Forest")
-        fig_cm2, ax_cm2 = plt.subplots(figsize=(4.2, 3.2), dpi=130)
+        fig_cm2, ax_cm2 = plt.subplots(figsize=(4.6, 3.5), dpi=140)
         fig_cm2.patch.set_alpha(0.0)
-        sns.heatmap(cm_rf, annot=True, fmt="d", cmap="Teal" if "Teal" in plt.colormaps() else "GnBu", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm2, annot_kws={"size": 11, "weight": "bold"})
+        sns.heatmap(cm_rf, annot=True, fmt="d", cmap="GnBu", xticklabels=kelas_labels, yticklabels=kelas_labels, cbar=False, ax=ax_cm2, annot_kws={"size": 12, "weight": "bold"})
         ax_cm2.set_xlabel("Prediksi")
         ax_cm2.set_ylabel("Aktual")
         plt.tight_layout()
@@ -452,13 +467,13 @@ with tab2:
     col_m1, col_m2 = st.columns(2)
 
     with col_m1:
-        st.markdown("**3. Stabilitas Stratified 5-Fold CV**")
-        fig_cv, ax_cv = plt.subplots(figsize=(4.8, 3.3), dpi=130)
+        st.markdown("##### 3. Stabilitas Stratified 5-Fold CV")
+        fig_cv, ax_cv = plt.subplots(figsize=(5.2, 3.6), dpi=140)
         fig_cv.patch.set_alpha(0.0)
         ax_cv.patch.set_alpha(0.0)
         folds = [f"F{i}" for i in range(1, 6)]
-        ax_cv.plot(folds, dt_cv["test_accuracy"] * 100, marker="o", label="Decision Tree (40,20%)", color="#64748b", linewidth=1.8)
-        ax_cv.plot(folds, rf_cv["test_accuracy"] * 100, marker="s", label="Random Forest (51,88%)", color="#38bdf8", linewidth=2.0)
+        ax_cv.plot(folds, dt_cv["test_accuracy"] * 100, marker="o", label="Decision Tree (40,20%)", color="#94a3b8", linewidth=2.0)
+        ax_cv.plot(folds, rf_cv["test_accuracy"] * 100, marker="s", label="Random Forest (51,88%)", color="#38bdf8", linewidth=2.2)
         ax_cv.set_ylabel("Accuracy (%)")
         ax_cv.set_ylim(25, 68)
         ax_cv.spines["top"].set_visible(False)
@@ -470,11 +485,11 @@ with tab2:
         st.caption("Random Forest lebih konsisten (+11,68 poin rata-rata akurasi CV).")
 
     with col_m2:
-        st.markdown("**4. Top 7 Fitur Paling Berpengaruh (RF)**")
+        st.markdown("##### 4. Top 7 Fitur Paling Berpengaruh (RF)")
         feat_imp = pd.Series(res["rf_model"].feature_importances_, index=res["X_train"].columns).sort_values(ascending=False).head(7) * 100
         feat_imp_plot = feat_imp.sort_values()
 
-        fig_fi, ax_fi = plt.subplots(figsize=(4.8, 3.3), dpi=130)
+        fig_fi, ax_fi = plt.subplots(figsize=(5.2, 3.6), dpi=140)
         fig_fi.patch.set_alpha(0.0)
         ax_fi.patch.set_alpha(0.0)
         bars_fi = ax_fi.barh(feat_imp_plot.index, feat_imp_plot.values, color="#2dd4bf", height=0.55)
@@ -485,33 +500,47 @@ with tab2:
         ax_fi.grid(axis="x", linestyle="--", alpha=0.2)
         for bar in bars_fi:
             w = bar.get_width()
-            ax_fi.text(w + 0.2, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", fontsize=7.5, color="#e2e8f0")
+            ax_fi.text(w + 0.2, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", fontsize=8, color="#e2e8f0")
         plt.tight_layout()
         st.pyplot(fig_fi, use_container_width=True)
         st.caption("Variabel sikap psikologis, usia, dan pendapatan mendominasi pemisahan.")
 
     st.divider()
 
-    # 4. Kesimpulan Pemilihan Model & Visualisasi Pohon Keputusan
-    st.markdown("**5. Model Terpilih & Struktur Pohon Keputusan**")
+    # 4. Kesimpulan Pemilihan Model & Visualisasi Struktur Decision Tree Kontras Tinggi
+    st.markdown("##### 5. Model Terpilih & Struktur Pohon Keputusan")
     st.info(
         "**Model Terpilih: Random Forest.** Meskipun pohon tunggal (*Decision Tree*) mencatat akurasi 50,54% pada satu pembagian acak, "
         "model tersebut mengalami *overfitting* ekstrem (akurasi latih 100%). **Random Forest** jauh lebih stabil pada pengujian lintas lipatan "
         "(*Mean 5-Fold CV* **51,88%** vs **40,20%**)."
     )
 
-    with st.expander("Lihat Visualisasi Struktur Decision Tree (Kedalaman 2)"):
-        fig_tree, ax_tree = plt.subplots(figsize=(10, 4.2), dpi=130)
-        fig_tree.patch.set_alpha(0.0)
-        plot_tree(
+    with st.expander("Lihat Visualisasi Struktur Decision Tree (Kedalaman 2)", expanded=True):
+        st.caption("Setiap kotak menampilkan aturan pemisahan fitur, nilai Gini, jumlah sampel, distribusi kelas [Rendah, Menengah, Tinggi], dan kelas dominan.")
+        fig_tree, ax_tree = plt.subplots(figsize=(15, 6.8), dpi=180)
+        fig_tree.patch.set_facecolor("#f8fafc")
+        ax_tree.set_facecolor("#f8fafc")
+
+        annotations = plot_tree(
             res["dt_model"],
             feature_names=list(res["X_train"].columns),
             class_names=["Rendah", "Menengah", "Tinggi"],
             filled=True,
             rounded=True,
             max_depth=2,
-            fontsize=7,
+            fontsize=9.5,
+            impurity=True,
             ax=ax_tree
         )
-        plt.tight_layout()
+
+        # Paksa warna teks menjadi hitam pekat & kotak cerah agar kontras maksimal
+        for text_obj in annotations:
+            text_obj.set_color("#0f172a")
+            text_obj.set_fontweight("medium")
+            bbox = text_obj.get_bbox_patch()
+            if bbox is not None:
+                bbox.set_edgecolor("#475569")
+                bbox.set_linewidth(1.1)
+
+        plt.tight_layout(pad=1.2)
         st.pyplot(fig_tree, use_container_width=True)
